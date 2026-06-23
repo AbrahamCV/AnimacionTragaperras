@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Loader Dinámico 2D Ultra Ligero</title>
+    <style>
+      body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background-color: #ffffff;
+        overflow: hidden;
+        font-family: sans-serif;
+      }
+
+      .loader-container {
+        display: flex;
+        gap: 10px;
+      }
+
+      .reel-mask {
+        height: 100px;
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+        transform: scale(0);
+        animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+      }
+
+      .strip {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        will-change: transform;
+      }
+
+      .symbol {
+        height: 100px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-shrink: 0;
+      }
+
+      .main {
+        font-size: 80px;
+        font-weight: bold;
+        color: #111827;
+      }
+
+      .blur {
+        font-size: 40px;
+        color: #9ca3af;
+      }
+
+      .loader-container {
+        display: flex;
+        gap: 40px;
+      }
+
+      .symbol img {
+        width: 60px;
+        height: 60px;
+        object-fit: contain;
+      }
+
+      .circulo-azul {
+        background-color: #003399;
+        color: #ffffff;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100px;
+        height: 100px;
+      }
+
+      @keyframes popIn {
+        to {
+          transform: scale(1);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="loader-container" id="loader"></div>
+
+    <script>
+      const data = [
+        { tech: "IconHouse.svg", letter: "E" },
+        { tech: "IconHouse.svg", letter: "S" },
+        { tech: "IconHouse.svg", letter: "D" },
+        { tech: "IconHouse.svg", letter: "M" },
+      ];
+
+      const loader = document.getElementById("loader");
+      const symbolHeight = 100;
+
+      data.forEach((item, index) => {
+        const mask = document.createElement("div");
+        mask.className = "reel-mask";
+        mask.style.animationDelay = `${index * 0.15}s`;
+
+        const strip = document.createElement("div");
+        strip.className = "strip";
+
+        const sequence = [
+          item.letter,
+          "✦",
+          "●",
+          "✦",
+          item.tech,
+          "✦",
+          "●",
+          "✦",
+          item.tech,
+          "✦",
+          "●",
+          "✦",
+          item.tech,
+        ];
+
+        strip.innerHTML = sequence
+          .map((sym) => {
+            const isMain = sym === item.tech || sym === item.letter;
+            const isS = sym === "S" ? " circulo-azul" : "";
+
+            if (typeof sym === "string" && sym.endsWith(".svg")) {
+              return `<div class="symbol main"><img src="${sym}" alt="icono"></div>`;
+            }
+
+            return `<div class="symbol ${isMain ? "main" : "blur"}${isS}">${sym}</div>`;
+          })
+          .join("");
+
+        mask.appendChild(strip);
+        loader.appendChild(mask);
+
+        const startY = -(sequence.length - 1) * symbolHeight;
+        strip.style.transform = `translateY(${startY}px)`;
+
+        setTimeout(() => {
+          const duration = 2.0 + index * 0.4;
+          strip.style.transition = `transform ${duration}s cubic-bezier(0.2, 0.9, 0.2, 1)`;
+          strip.style.transform = `translateY(0px)`;
+        }, 1500);
+      });
+    </script>
+  </body>
+</html>
